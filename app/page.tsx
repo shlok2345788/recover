@@ -34,6 +34,7 @@ import {
   Smartphone,
   Wifi,
   X,
+  Scale,
 } from "lucide-react";
 import {
   useCallback,
@@ -51,11 +52,14 @@ import {
   initialCases,
   type BorrowerCase,
 } from "@/lib/data";
+import { RestructureHub } from "./components/RestructureHub";
+import { NdcModal } from "./components/NdcModal";
+import { RecoverLogo } from "./components/RecoverLogo";
 
-type View = "manager" | "agent" | "borrower";
+type View = "manager" | "restructure" | "agent" | "borrower";
 type Language = "en" | "hi" | "mr";
 
-const STORAGE_KEY = "kithara-demo-v1";
+const STORAGE_KEY = "recoveriq-demo-v2";
 const formatINR = (amount: number) =>
   `₹${amount.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 const shortHash = (hash: string) => `${hash.slice(0, 12)}…${hash.slice(-8)}`;
@@ -130,6 +134,11 @@ export default function Home() {
   const [tourRunning, setTourRunning] = useState(false);
   const [tourMessage, setTourMessage] = useState("");
   const [tourStep, setTourStep] = useState(0);
+  const [ndcData, setNdcData] = useState<{
+    borrower: BorrowerCase;
+    settlementAmount: number;
+    waivedAmount: number;
+  } | null>(null);
   const eventsRef = useRef<AuditEvent[]>([]);
   const eventQueueRef = useRef<Promise<void>>(Promise.resolve());
 
@@ -145,14 +154,20 @@ export default function Home() {
           cases?: BorrowerCase[];
           events?: AuditEvent[];
         };
-        if (parsed.cases?.length) setCases(parsed.cases);
+        if (parsed.cases?.length) {
+          const merged = initialCases.map((init) => {
+            const found = parsed.cases?.find((c) => c.id === init.id);
+            return found ? { ...init, ...found } : init;
+          });
+          setCases(merged);
+        }
         if (parsed.events?.length) {
           eventsRef.current = parsed.events;
           setEvents(parsed.events);
         }
       }
     } catch (error) {
-      console.error("Could not restore Kithara demo state.", error);
+      console.error("Could not restore RecoverIQ demo state.", error);
     }
     setReady(true);
   }, []);
@@ -335,7 +350,7 @@ export default function Home() {
         <MetricCard icon={<ArrowUpRight size={18} />} label="Digital self-cure rate" value="64.2%" note="↑ 8.4% vs. last month" tone="green" />
         <MetricCard icon={<MapPin size={18} />} label="Geo-verified visits" value="98.4%" note="126 of 128 visits verified" tone="blue" />
         <MetricCard icon={<ShieldCheck size={18} />} label="RBI conduct score" value="100%" note="All controls operational" tone="green" />
-        <MetricCard icon={<Fingerprint size={18} />} label="Audit chain status" value="VERIFIED" note="SHA-256 · tamper-evident" tone="green" />
+        {/* <MetricCard icon={<Fingerprint size={18} />} label="Audit chain status" value="VERIFIED" note="SHA-256 · tamper-evident" tone="green" /> */}
       </section>
 
       <section className="query-panel">
@@ -524,7 +539,7 @@ export default function Home() {
           <div className="phone-notch" />
           <div className="phone-screen borrower-screen">
             <div className="mobile-statusbar"><span>9:41</span><span><Signal size={13} /><Wifi size={13} /><span className="battery"><i /></span></span></div>
-            <div className="borrower-brand"><span className="brand-mark brand-mark-small"><ShieldCheck size={16} /></span><strong>Kithara</strong><span className="secure-pill"><LockKeyhole size={11} />Secure</span></div>
+            <div className="borrower-brand"><span className="brand-mark brand-mark-small"><RecoverLogo size={20} color="#059669" /></span><strong>Recover<span style={{ color: "#059669" }}>IQ</span></strong><span className="secure-pill"><LockKeyhole size={11} />Secure</span></div>
             <div className="language-switch" aria-label="Portal language">
               {([["en", "English"], ["hi", "हिंदी"], ["mr", "मराठी"]] as const).map(([code, label]) => <button key={code} className={language === code ? "language-active" : ""} onClick={() => setLanguage(code)}>{label}</button>)}
             </div>
@@ -566,28 +581,43 @@ export default function Home() {
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#" onClick={(event) => { event.preventDefault(); chooseView("manager"); }}>
-          <span className="brand-mark"><ShieldCheck size={20} strokeWidth={2.2} /></span>
-          <span className="brand-name">Kithara</span>
+          <span className="brand-mark"><RecoverLogo size={32} color="#059669" /></span>
+          <span className="brand-name">Recover<span>IQ</span></span>
           <span className="brand-divider" />
-          <span className="brand-team">PS01 <i /> GLORY CODERS</span>
+          <span className="brand-team">ENTERPRISE RECOVERY <i /> RBI COMPLIANT</span>
         </a>
         <nav className="view-switcher" aria-label="Choose application view">
           <button className={view === "manager" ? "view-active" : ""} onClick={() => chooseView("manager")}><Activity size={15} /><span>Portfolio console</span></button>
+          <button className={view === "restructure" ? "view-active" : ""} onClick={() => chooseView("restructure")}><Scale size={15} /><span>Restructure &amp; OTS Hub</span></button>
           <button className={view === "agent" ? "view-active" : ""} onClick={() => chooseView("agent")}><Smartphone size={15} /><span>Field agent</span></button>
           <button className={view === "borrower" ? "view-active" : ""} onClick={() => chooseView("borrower")}><Globe2 size={15} /><span>Borrower portal</span></button>
         </nav>
         <div className="topbar-right">
-          <span className="env-badge"><span /> DEMO ENVIRONMENT</span>
-          <button className="tour-button" onClick={() => void startTour()} disabled={tourRunning}><Play size={14} fill="currentColor" />{tourRunning ? "Tour in progress" : "30-sec judge tour"}</button>
+          <span className="env-badge"><span /> LIVE PORTFOLIO</span>
+          <button className="tour-button" onClick={() => void startTour()} disabled={tourRunning}><Play size={14} fill="currentColor" />{tourRunning ? "Tour in progress" : "30-sec tour"}</button>
           <button className="user-avatar" aria-label="User menu">AK</button>
         </div>
       </header>
 
       <div className="workspace">
-        {view === "manager" ? managerView : view === "agent" ? agentView : borrowerView}
+        {view === "manager" ? (
+          managerView
+        ) : view === "restructure" ? (
+          <RestructureHub
+            cases={cases}
+            onUpdateCase={updateCase}
+            onAddAuditEvent={(caseId, label, detail) => addEvent(caseId, label, detail)}
+            formatINR={formatINR}
+            lastAuditHash={events[events.length - 1]?.hash || "48fc79e2a1b94e09fa88390b12"}
+          />
+        ) : view === "agent" ? (
+          agentView
+        ) : (
+          borrowerView
+        )}
       </div>
 
-      <footer className="app-footer"><span><span className="footer-brand-dot" />Kithara <i /> Ethical collections infrastructure</span><span>Prototype for PS01 · Quasar 5.0 <i /> <a href="#compliance">Privacy &amp; conduct standards</a></span></footer>
+      <footer className="app-footer"><span><span className="footer-brand-dot" />RecoverIQ <i /> AI-Powered Ethical Debt Recovery &amp; Restructuring Platform</span><span>Designed for Indian Banks &amp; NBFCs <i /> <a href="#compliance">RBI Fair Practices Code Compliant</a></span></footer>
 
       {tourMessage && <div className="tour-banner"><div className="tour-play-icon"><Play size={14} fill="currentColor" /></div><div className="tour-content"><strong>GUIDED JUDGE TOUR <span>{tourStep}/5</span></strong><p>{tourMessage}</p></div><div className="tour-progress">{[1, 2, 3, 4, 5].map((step) => <i key={step} className={step <= tourStep ? "tour-dot-on" : ""} />)}</div><button onClick={() => { setTourRunning(false); setTourMessage(""); setTourStep(0); }} aria-label="Stop guided tour"><X size={16} /></button></div>}
 
@@ -623,7 +653,12 @@ export default function Home() {
 
       {sosOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSosOpen(false); }}><div className="sos-modal" role="dialog" aria-modal="true" aria-labelledby="sos-title"><button className="modal-close" onClick={() => setSosOpen(false)} aria-label="Close SOS"><X size={18} /></button><div className="sos-modal-icon"><Siren size={24} /></div><h2 id="sos-title">Send an emergency alert?</h2><p>Your supervisor and safety desk will be notified with your last verified location.</p><div className="sos-location"><MapPin size={15} />Andheri East, Mumbai · GPS {checkedIn ? "verified" : "available"}</div><div className="sos-actions"><button className="button button-outline" onClick={() => setSosOpen(false)}>Cancel</button><button className="button sos-confirm" onClick={() => { setSosOpen(false); void addEvent("RIQ-2048", "Agent SOS alert sent", "Emergency alert sent to supervisor and safety desk"); }}>Send SOS alert</button></div></div></div>}
 
-      <div className="mobile-nav"><button onClick={() => chooseView("manager")} className={view === "manager" ? "mobile-nav-active" : ""}><Activity size={17} />Portfolio</button><button onClick={() => chooseView("agent")} className={view === "agent" ? "mobile-nav-active" : ""}><Smartphone size={17} />Agent</button><button onClick={() => chooseView("borrower")} className={view === "borrower" ? "mobile-nav-active" : ""}><Globe2 size={17} />Borrower</button></div>
+      <div className="mobile-nav">
+        <button onClick={() => chooseView("manager")} className={view === "manager" ? "mobile-nav-active" : ""}><Activity size={17} />Portfolio</button>
+        <button onClick={() => chooseView("restructure")} className={view === "restructure" ? "mobile-nav-active" : ""}><Scale size={17} />Restructure</button>
+        <button onClick={() => chooseView("agent")} className={view === "agent" ? "mobile-nav-active" : ""}><Smartphone size={17} />Agent</button>
+        <button onClick={() => chooseView("borrower")} className={view === "borrower" ? "mobile-nav-active" : ""}><Globe2 size={17} />Borrower</button>
+      </div>
     </main>
   );
 }

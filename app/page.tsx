@@ -539,7 +539,7 @@ export default function Home() {
           <div className="phone-notch" />
           <div className="phone-screen borrower-screen">
             <div className="mobile-statusbar"><span>9:41</span><span><Signal size={13} /><Wifi size={13} /><span className="battery"><i /></span></span></div>
-            <div className="borrower-brand"><span className="brand-mark brand-mark-small"><RecoverLogo size={20} color="#059669" /></span><strong>Recover<span style={{ color: "#059669" }}>IQ</span></strong><span className="secure-pill"><LockKeyhole size={11} />Secure</span></div>
+            <div className="borrower-brand"><span className="brand-mark brand-mark-small"><RecoverLogo size={20} color="#059669" /></span><strong style={{ color: "#059669", letterSpacing: "1.5px", fontWeight: 700 }}>KITHARA</strong><span className="secure-pill"><LockKeyhole size={11} />Secure</span></div>
             <div className="language-switch" aria-label="Portal language">
               {([["en", "English"], ["hi", "हिंदी"], ["mr", "मराठी"]] as const).map(([code, label]) => <button key={code} className={language === code ? "language-active" : ""} onClick={() => setLanguage(code)}>{label}</button>)}
             </div>
@@ -582,7 +582,7 @@ export default function Home() {
       <header className="topbar">
         <a className="brand" href="#" onClick={(event) => { event.preventDefault(); chooseView("manager"); }}>
           <span className="brand-mark"><RecoverLogo size={32} color="#059669" /></span>
-          <span className="brand-name">Recover<span>IQ</span></span>
+          <span className="brand-name">KITHARA</span>
           <span className="brand-divider" />
           <span className="brand-team">ENTERPRISE RECOVERY <i /> RBI COMPLIANT</span>
         </a>

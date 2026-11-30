@@ -48,13 +48,13 @@ import {
   type AuditEvent,
   sha256,
 } from "@/lib/auditChain";
+import Image from "next/image";
 import {
   initialCases,
   type BorrowerCase,
 } from "@/lib/data";
 import { RestructureHub } from "./components/RestructureHub";
 import { NdcModal } from "./components/NdcModal";
-import { RecoverLogo } from "./components/RecoverLogo";
 
 type View = "manager" | "restructure" | "agent" | "borrower";
 type Language = "en" | "hi" | "mr";
@@ -355,7 +355,7 @@ export default function Home() {
 
       <section className="query-panel">
         <div className="query-heading"><div className="query-icon"><Search size={16} /></div><div><strong>Ask your portfolio</strong><span>Natural-language insights, grounded in your live case data</span></div></div>
-        <div className="query-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => event.key === "Enter" && runQuery(query)} placeholder="Ask a question about your portfolio..." /><button className="button button-primary button-small" onClick={() => runQuery(query || "Show high-risk cases ≥ ₹50k")}>Ask Kithara <ArrowRight size={14} /></button></div>
+        <div className="query-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => event.key === "Enter" && runQuery(query)} placeholder="Ask a question about your portfolio..." /><button className="button button-primary button-small" onClick={() => runQuery(query || "Show high-risk cases ≥ ₹50k")}>Ask Relief <ArrowRight size={14} /></button></div>
         <div className="query-chips">
           {["Show high-risk cases ≥ ₹50k", "Which visits were flagged for GPS spoofing?", "Show borrowers eligible for hardship restructuring", "Audit compliance blocks today"].map((item) =>
             <button key={item} className={`query-chip${query === item ? " query-chip-active" : ""}`} onClick={() => runQuery(item)}>{item}</button>)}
@@ -539,7 +539,7 @@ export default function Home() {
           <div className="phone-notch" />
           <div className="phone-screen borrower-screen">
             <div className="mobile-statusbar"><span>9:41</span><span><Signal size={13} /><Wifi size={13} /><span className="battery"><i /></span></span></div>
-            <div className="borrower-brand"><span className="brand-mark brand-mark-small"><RecoverLogo size={20} color="#059669" /></span><strong style={{ color: "#059669", letterSpacing: "1.5px", fontWeight: 700 }}>KITHARA</strong><span className="secure-pill"><LockKeyhole size={11} />Secure</span></div>
+            <div className="borrower-brand"><Image className="brand-logo" src="/relief-finance-logo.png" alt="Relief Finance" width={980} height={410} /><span className="secure-pill"><LockKeyhole size={11} />Secure</span></div>
             <div className="language-switch" aria-label="Portal language">
               {([["en", "English"], ["hi", "हिंदी"], ["mr", "मराठी"]] as const).map(([code, label]) => <button key={code} className={language === code ? "language-active" : ""} onClick={() => setLanguage(code)}>{label}</button>)}
             </div>
@@ -581,8 +581,14 @@ export default function Home() {
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#" onClick={(event) => { event.preventDefault(); chooseView("manager"); }}>
-          <span className="brand-mark"><RecoverLogo size={32} color="#059669" /></span>
-          <span className="brand-name">KITHARA</span>
+          <Image
+            className="brand-logo"
+            src="/relief-finance-logo.png"
+            alt="Relief Finance"
+            width={980}
+            height={410}
+            priority
+          />
           <span className="brand-divider" />
           <span className="brand-team">ENTERPRISE RECOVERY <i /> RBI COMPLIANT</span>
         </a>

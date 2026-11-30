@@ -36,8 +36,7 @@ a { color: inherit; text-decoration: none; }
 .topbar { height: 68px; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 18px; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
 .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .brand-mark { display: inline-flex; align-items: center; justify-content: center; color: #059669; background: transparent; border: 0; }
-.brand-name { color: #059669; font-size: 19px; font-weight: 700; letter-spacing: 2px; }
-.brand-name span { color: #059669; }
+.brand-logo { display: block; width: auto; height: 48px; object-fit: contain; }
 .brand-divider { height: 22px; width: 1px; background: var(--line); margin: 0 4px 0 6px; }
 .brand-team { color: #64748b; font-size: 11px; font-weight: 700; letter-spacing: .6px; display: flex; align-items: center; gap: 6px; }
 .brand-team i { width: 3px; height: 3px; background: #94a3b8; border-radius: 50%; }
@@ -378,8 +377,7 @@ tbody tr.row-selected { background: #f8fbff; }
 .borrower-phone { max-width: 390px; }
 .borrower-screen { height: min(800px, calc(100vh - 184px)); min-height: 640px; padding-bottom: 12px; background: #f8fafc; }
 .borrower-brand { height: 40px; display: flex; align-items: center; gap: 7px; padding: 0 15px; background: white; }
-.brand-mark-small { width: 23px; height: 23px; border-radius: 5px; }
-.borrower-brand > strong { font-size: 12px; letter-spacing: -.3px; }
+.borrower-brand .brand-logo { height: 30px; }
 .secure-pill { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; border: 1px solid #d1fae5; color: #047857; background: #f0fdf4; border-radius: 10px; padding: 3px 6px; font-size: 7px; }
 .language-switch { margin: 10px 12px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border: 1px solid #e2e8f0; border-radius: 5px; background: #f1f5f9; }
 .language-switch button { height: 25px; border: 0; border-radius: 3px; background: transparent; color: #64748b; font-size: 8px; font-weight: 600; cursor: pointer; }
@@ -1320,7 +1318,7 @@ tbody tr.row-selected { background: #f8fbff; }
   .topbar { height: 57px; padding: 0 12px; justify-content: space-between; }
   .brand { gap: 7px; }
   .brand-mark { width: 29px; height: 29px; }
-  .brand-name { font-size: 17px; }
+  .brand-logo { height: 39px; }
   .view-switcher { margin-left: auto; gap: 1px; padding: 3px; }
   .view-switcher button { width: 32px; height: 30px; padding: 0; }
   .topbar-right { gap: 6px; }
